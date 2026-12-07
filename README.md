@@ -50,7 +50,7 @@ flowchart LR
 - `packages/shared` contains lead validation and shared response types.
 - [Phase 1 API reference](docs/API.md) covers request shapes, metrics, session requirements, and idempotency.
 
-Production hosting is planned for Phase 4. Use HTTPS, a same-origin reverse proxy, a private authenticated database, and a deployment-generated signing secret. Enable `TRUST_PROXY=1` only when Express receives traffic through one trusted reverse proxy. In production, session cookies require HTTPS.
+See the [production deployment guide](docs/DEPLOY.md) for the Docker build, environment settings, and custom domain setup.
 
 ## Local demo data
 

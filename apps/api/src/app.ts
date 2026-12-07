@@ -1,3 +1,4 @@
+import { extname } from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -13,7 +14,7 @@ import { operationsRoutes } from './routes/operations';
 import { aiRoutes } from './routes/ai';
 import { dashboardRoutes } from './routes/dashboard';
 
-export function createApp(config:Config) {
+export function createApp(config:Config,webRoot?:string) {
   const app = express();
   app.disable('x-powered-by');
   if (config.TRUST_PROXY === '1') app.set('trust proxy',1);
@@ -44,6 +45,15 @@ export function createApp(config:Config) {
   app.use('/api/leads',leadRoutes);
   app.use('/api/workspace',workspaceRoutes);
   app.use('/api/dashboard',dashboardRoutes);
+  app.use('/api',(_req,_res,next)=>next(new HttpError(404,'API resource not found.')));
+  if (webRoot) {
+    app.use('/assets',express.static(webRoot+'/assets',{maxAge:'1y',immutable:true,index:false}));
+    app.use(express.static(webRoot,{index:false}));
+    app.get('/{*path}',(req,res,next)=>{
+      if (extname(req.path)||!req.accepts('html')) {next();return;}
+      res.set('Cache-Control','no-cache').sendFile('index.html',{root:webRoot});
+    });
+  }
   app.use((_req,_res,next)=>next(new HttpError(404,'Resource not found.')));
   const errors:ErrorRequestHandler = (error,_req,res,_next) => {
     if (error instanceof HttpError) {res.status(error.status).json({error:{message:error.message}});return;}
