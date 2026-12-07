@@ -9,6 +9,7 @@ export class HttpError extends Error {
 export const configSchema = z.object({
   MONGO_URI:z.string().min(1), JWT_SECRET:z.string().min(32),
   APP_ORIGIN:z.url(), PORT:z.coerce.number().int().min(1).default(4000),
+  HOST:z.string().trim().min(1).optional(),
   OUTBOUND_WORKSPACE_ID:z.string().trim().optional(),
   SHEETS_SPREADSHEET_ID:z.string().trim().optional(),
   SHEETS_SERVICE_ACCOUNT_FILE:z.string().trim().optional(),

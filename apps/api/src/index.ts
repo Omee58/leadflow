@@ -15,7 +15,7 @@ try {
   await Promise.all([Lead.init(),Session.init(),User.init(),Workspace.init()]);
   const stopWorker = startQualificationWorker(config);
   const stopOutbound = startOutboundWorker(config);
-  const server = createApp(config,webRoot).listen(config.PORT,()=>console.log('LeadFlow API listening on port '+config.PORT));
+  const server = createApp(config,webRoot).listen(config.PORT,config.HOST??'0.0.0.0',()=>console.log('LeadFlow API listening on port '+config.PORT));
   function shutdown() {
     server.close(async ()=>{await Promise.all([stopWorker(),stopOutbound()]);await mongoose.disconnect();process.exit(0);});
   }
